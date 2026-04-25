@@ -23,6 +23,11 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class UpdateProfileRequest(BaseModel):
+    name: str
+    email: EmailStr
+
+
 @router.post("/signup", status_code=201)
 def signup(body: SignupRequest):
     password_hash = hash_password(body.password)
@@ -98,4 +103,32 @@ def change_password(body: ChangePasswordRequest, user=Depends(require_user)):
             'UPDATE "User" SET password_hash = %s WHERE user_id = %s',
             (hash_password(body.new_password), user["user_id"]),
         )
+    return {"ok": True}
+
+
+@router.put("/profile")
+def update_profile(body: UpdateProfileRequest, user=Depends(require_user)):
+    with get_cursor() as cur:
+        cur.execute(
+            """
+            UPDATE "User"
+            SET name = %s, email = %s
+            WHERE user_id = %s
+            RETURNING user_id, name, email, is_admin
+            """,
+            (body.name, body.email, user["user_id"]),
+        )
+        updated = cur.fetchone()
+    return row_to_jsonable(updated)
+
+
+@router.delete("/profile")
+def delete_profile(
+    user=Depends(require_user),
+    authorization: str | None = Header(default=None),
+):
+    _, _, token = authorization.partition(" ")
+    with get_cursor() as cur:
+        cur.execute('DELETE FROM "User" WHERE user_id = %s', (user["user_id"],))
+    delete_session(token)
     return {"ok": True}

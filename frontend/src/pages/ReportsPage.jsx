@@ -6,6 +6,8 @@ function money(value) {
 }
 
 export default function ReportsPage() {
+  const [budgetVarianceReport, setBudgetVarianceReport] = useState([]);
+  const [fundingStatusReport, setFundingStatusReport] = useState([]);
   const [statusReport, setStatusReport] = useState([]);
   const [categoryReport, setCategoryReport] = useState([]);
   const [clubReport, setClubReport] = useState([]);
@@ -15,11 +17,15 @@ export default function ReportsPage() {
     async function load() {
       setError("");
       try {
-        const [statusRows, categoryRows, clubRows] = await Promise.all([
+        const [budgetRows, fundingRows, statusRows, categoryRows, clubRows] = await Promise.all([
+          apiGet("/reports/budget-variance-summary"),
+          apiGet("/reports/funding-request-status"),
           apiGet("/reports/request-status"),
           apiGet("/reports/category-spend"),
           apiGet("/reports/club-budget-usage"),
         ]);
+        setBudgetVarianceReport(budgetRows);
+        setFundingStatusReport(fundingRows);
         setStatusReport(statusRows);
         setCategoryReport(categoryRows);
         setClubReport(clubRows);
@@ -36,6 +42,60 @@ export default function ReportsPage() {
         <h1>Reports</h1>
       </div>
       {error && <div className="error-banner">{error}</div>}
+
+      <div className="page-header">
+        <h1>Report 1: Budget Variance Summary</h1>
+      </div>
+      <div className="table-wrap report-block">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Total allocated</th>
+              <th>Total spent</th>
+              <th>Variance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {budgetVarianceReport.map((row) => (
+              <tr key={row.category_name}>
+                <td>{row.category_name}</td>
+                <td>${money(row.total_allocated)}</td>
+                <td>${money(row.total_spent)}</td>
+                <td>${money(row.variance)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="page-header">
+        <h1>Report 2: Funding Request Status</h1>
+      </div>
+      <div className="table-wrap report-block">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Club</th>
+              <th>Total requests</th>
+              <th>Approved</th>
+              <th>Rejected</th>
+              <th>Reviewers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fundingStatusReport.map((row) => (
+              <tr key={row.club_name}>
+                <td>{row.club_name}</td>
+                <td>{row.total_requests}</td>
+                <td>{row.approved_requests}</td>
+                <td>{row.rejected_requests}</td>
+                <td>{row.reviewers ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="table-wrap report-block">
         <table className="data-table">

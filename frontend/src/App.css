@@ -5,10 +5,15 @@
 
 .sidebar {
   width: 220px;
+  height: 100vh;
   background: #1e2937;
   color: #e5e7eb;
   padding: 1.25rem 0;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
 }
 
 .sidebar-title {
@@ -29,6 +34,71 @@
   gap: 0.2rem;
 }
 
+.sidebar-user-button {
+  width: calc(100% - 1.25rem);
+  margin: 0 0.625rem 0.85rem;
+  text-align: left;
+  background: linear-gradient(180deg, #324a63 0%, #2b4057 100%);
+  border: 1px solid #4b647d;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.6rem 0.65rem;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+.sidebar-user-button:hover {
+  background: linear-gradient(180deg, #39526d 0%, #314a63 100%);
+}
+
+.profile-icon {
+  font-size: 0.85rem;
+  font-weight: 700;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.profile-meta {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.profile-meta span:first-child {
+  color: #f1f5f9;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.1rem;
+}
+
+.profile-meta span:nth-child(2),
+.profile-meta span:nth-child(3) {
+  color: #d7e2ee;
+  font-size: 0.8rem;
+  line-height: 0.95rem;
+}
+
+.profile-meta span:nth-child(2) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar nav {
+  flex: 1;
+  overflow: auto;
+}
+
 .sidebar nav a {
   display: block;
   padding: 0.5rem 1rem;
@@ -47,8 +117,17 @@
 }
 
 .sidebar-logout {
-  margin: 1rem;
+  margin: 0.9rem 1rem 1rem;
+  margin-top: auto;
   width: calc(100% - 2rem);
+  border-radius: 8px;
+  font-weight: 600;
+  color: #fff;
+  background: #dc2626;
+}
+
+.sidebar-logout:hover {
+  background: #b91c1c;
 }
 
 .main {
@@ -272,4 +351,10 @@ table.data-table {
 
 .report-block {
   margin-bottom: 1rem;
+}
+
+.account-section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
 }
